@@ -1,0 +1,883 @@
+@import "tailwindcss";
+
+/*
+ * Tokens. A "lousa" anil é o único elemento forte da página: nela fica a grafia,
+ * com a sílaba forte em marca-texto e uma barra de ritmo sob cada sílaba.
+ * Todo o resto fica claro e quieto para não competir com ela.
+ */
+:root {
+  --paper: #f4f6fa;
+  --surface: #ffffff;
+  --ink: #18203a;
+  --mist: #5d6880;
+  --line: #dce1ea;
+  --indigo: #3d44d6;
+  --indigo-soft: #eceefe;
+  --danger: #b42318;
+
+  --board: #1f2456;
+  --board-ink: #ffffff;
+  --board-mist: #b7bce6;
+  --board-line: rgba(255, 255, 255, 0.14);
+  --highlighter: #ffd54a;
+  --mint: #8be3d3;
+  --board-danger: #ffb4a8;
+
+  --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-ipa: "Charis SIL", "Noto Serif", "Doulos SIL", serif;
+
+  /* Escala 1,25 a partir de 17px. */
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.3125rem;
+  --step-2: 1.625rem;
+
+  --radius-lg: 1.75rem;
+  --radius-md: 1rem;
+  --radius-sm: 0.625rem;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0d1120;
+    --surface: #151b2e;
+    --ink: #e8ecf5;
+    --mist: #98a3ba;
+    --line: #273049;
+    --indigo: #9ba2ff;
+    --indigo-soft: #1d2448;
+    --danger: #ff8a80;
+
+    --board: #232a63;
+    --board-mist: #aab0e0;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--indigo);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.muted {
+  color: var(--mist);
+}
+
+/* ---------- Estrutura ---------- */
+
+.page {
+  min-height: 100vh;
+}
+
+.topbar {
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+/* Em telas maiores a busca acompanha a rolagem: dá para buscar de novo sem subir. */
+@media (min-width: 48rem) {
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+}
+
+.topbar__inner,
+.content {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+.topbar__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem 2.5rem;
+  padding-block: 1.25rem;
+}
+
+@media (min-width: 60rem) {
+  .topbar__inner {
+    grid-template-columns: 15rem minmax(0, 44rem);
+    align-items: start;
+  }
+}
+
+.brand__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.brand__lede {
+  margin: 0.25rem 0 0;
+  color: var(--mist);
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+
+.content {
+  padding-block: clamp(1.5rem, 4vw, 2.75rem) 4rem;
+}
+
+.hint {
+  max-width: 36rem;
+  margin: 0;
+  color: var(--mist);
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+
+/* Guia de leitura: uma lousa pequena, antes da primeira busca. */
+.guide {
+  max-width: 44rem;
+  margin-top: 2rem;
+  padding: 1.5rem clamp(1.25rem, 3vw, 2rem);
+  border-radius: var(--radius-lg);
+  background: var(--board);
+  color: var(--board-ink);
+}
+
+.guide__title {
+  margin: 0 0 1.25rem;
+  color: var(--board-mist);
+  font-size: var(--step-0);
+  font-weight: 400;
+}
+
+.guide__list {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+}
+
+.guide__item {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.guide__sample {
+  justify-self: start;
+}
+
+.guide__sample--respelling {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  padding-bottom: 0.3em;
+}
+
+.guide__sample--ipa {
+  font-family: var(--font-ipa);
+  font-size: var(--step-1);
+  color: var(--board-mist);
+}
+
+.guide__text {
+  margin: 0;
+}
+
+@media (max-width: 30rem) {
+  .guide__item {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+}
+
+.notice {
+  max-width: 44rem;
+  margin: 0;
+  padding: 0.9rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--mist);
+}
+
+.stage + .notice {
+  margin-top: 1.5rem;
+}
+
+.notice--error {
+  border-color: color-mix(in srgb, var(--danger) 40%, var(--line));
+  border-left: 4px solid var(--danger);
+  color: var(--danger);
+}
+
+/* ---------- Botões e chips ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.button--primary {
+  background: var(--indigo);
+  color: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+  .button--primary {
+    color: #10153a;
+  }
+}
+
+.button--primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--indigo) 86%, var(--ink));
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.chip {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.chip:hover:not(:disabled) {
+  border-color: var(--indigo);
+  background: var(--indigo-soft);
+}
+
+.chip:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* ---------- Busca ---------- */
+
+.search__label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+
+.search__field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.375rem 0.375rem 3rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.search__field:focus-within {
+  border-color: var(--indigo);
+  box-shadow: 0 0 0 4px var(--indigo-soft);
+}
+
+.search__icon {
+  position: absolute;
+  left: 1.1rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--mist);
+}
+
+.search__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--step-1);
+}
+
+/* O anel fica no campo inteiro (focus-within), não só no texto. */
+.search__input:focus-visible {
+  outline: none;
+}
+
+.search__input::placeholder {
+  color: var(--mist);
+  opacity: 0.7;
+}
+
+.search__examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.85rem;
+}
+
+.search__examples-label {
+  color: var(--mist);
+  font-size: var(--step--1);
+}
+
+.search__examples-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Lousa: a pronúncia ---------- */
+
+.stage {
+  position: relative;
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  border-radius: var(--radius-lg);
+  background: var(--board);
+  color: var(--board-ink);
+}
+
+.stage__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.stage__words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.75rem 2.75rem;
+  min-width: 0;
+}
+
+.word {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.word__respelling {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 9vw, 5.25rem);
+  font-variation-settings: "opsz" 96;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  /* Espaço para a barra de ritmo, que fica abaixo das letras. */
+  padding-bottom: 0.32em;
+}
+
+/* Barra de ritmo: grossa e amarela na sílaba forte, fina e apagada nas fracas. */
+/* Frases longas descem de tamanho para caber na lousa sem empurrar o botão Ouvir. */
+.stage[data-length="medium"] .word__respelling {
+  font-size: clamp(2.25rem, 6vw, 3.75rem);
+}
+
+.stage[data-length="long"] .word__respelling {
+  font-size: clamp(1.75rem, 4.5vw, 2.75rem);
+}
+
+.syllable {
+  position: relative;
+  display: inline-block;
+}
+
+.syllable::after {
+  content: "";
+  position: absolute;
+  left: 0.04em;
+  right: 0.04em;
+  bottom: -0.2em;
+  height: 0.05em;
+  border-radius: 999px;
+  background: var(--board-line);
+}
+
+.syllable[data-stressed="true"] {
+  top: -0.1em;
+  color: var(--highlighter);
+  font-weight: 800;
+}
+
+.syllable[data-stressed="true"]::after {
+  bottom: calc(-0.2em - 0.1em);
+  height: 0.11em;
+  background: var(--highlighter);
+}
+
+.syllable[data-stressed="false"] {
+  font-weight: 400;
+}
+
+.word__dot {
+  margin: 0 0.06em;
+  color: var(--board-mist);
+  opacity: 0.5;
+}
+
+.word__ipa {
+  font-family: var(--font-ipa);
+  font-size: var(--step-1);
+  color: var(--board-mist);
+}
+
+.word--unknown .word__respelling {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--board-mist);
+}
+
+.word__note {
+  font-size: var(--step--1);
+  color: var(--board-mist);
+}
+
+.stage__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 1.5rem 0.4rem 0.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--board-ink);
+  color: var(--board);
+  font: inherit;
+  font-size: var(--step-1);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.play:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.play:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.play:disabled {
+  cursor: progress;
+}
+
+.play__disc {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: var(--highlighter);
+  color: var(--board);
+}
+
+.play__icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Enquanto toca, o disco pulsa: mostra que o clique funcionou. */
+.play[data-playing="true"] .play__disc {
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 0.5rem rgba(255, 213, 74, 0.25);
+  }
+}
+
+.stage__audio-error {
+  margin: 0;
+  color: var(--board-danger);
+  font-size: var(--step--1);
+}
+
+.stage__footer {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 2.25rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--board-line);
+}
+
+@media (min-width: 60rem) {
+  .stage__footer {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 2.5rem;
+  }
+}
+
+.stage__translation {
+  margin: 0;
+  font-size: var(--step-2);
+  line-height: 1.3;
+}
+
+.stage__muted {
+  color: var(--board-mist);
+  font-size: var(--step-0);
+}
+
+.stage--loading {
+  display: grid;
+  place-items: center start;
+  min-height: 14rem;
+}
+
+.stage__loading-text {
+  color: var(--board-mist);
+  font-size: var(--step-1);
+}
+
+/* Sons que não existem em português */
+.legend__title {
+  margin: 0 0 0.6rem;
+  color: var(--board-mist);
+  font-size: var(--step-0);
+  font-weight: 400;
+}
+
+.legend__list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.legend__item {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.legend__symbol {
+  justify-self: start;
+  padding: 0 0.6rem;
+  border-radius: var(--radius-sm);
+  background: rgba(139, 227, 211, 0.14);
+  color: var(--mint);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.legend__hint {
+  margin: 0;
+}
+
+/* ---------- Estudo: explicação + tira-dúvidas ---------- */
+
+.study {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 60rem) {
+  .study {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 3rem;
+  }
+}
+
+.section__title {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.loading-line {
+  margin: 0;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.05rem 0.6rem;
+  border-radius: 999px;
+  background: var(--indigo-soft);
+  color: var(--indigo);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+
+.explanation {
+  max-width: 40rem;
+}
+
+.explanation__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  font-size: var(--step-1);
+}
+
+.explanation__literal {
+  margin: 0.25rem 0 0;
+}
+
+.explanation__meanings {
+  display: grid;
+  gap: 1.5rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meaning__text {
+  margin: 0.5rem 0 0;
+  font-weight: 700;
+}
+
+.meaning__example {
+  margin: 0.6rem 0 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--indigo);
+}
+
+.meaning__example-en,
+.meaning__example-pt {
+  margin: 0;
+}
+
+.meaning__example-en {
+  color: var(--indigo);
+  font-size: var(--step-1);
+}
+
+.meaning__example-pt {
+  color: var(--mist);
+}
+
+.explanation__subtitle {
+  margin: 2rem 0 0.5rem;
+  font-size: var(--step-0);
+  font-weight: 700;
+}
+
+.explanation__list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+/* Tira-dúvidas: painel próprio, fixo ao lado da explicação no desktop. */
+.chat {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+@media (min-width: 60rem) {
+  .chat {
+    position: sticky;
+    top: 9.5rem;
+    max-height: calc(100vh - 11rem);
+  }
+}
+
+.chat__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.chat__empty {
+  margin: 0;
+  color: var(--mist);
+}
+
+.chat__messages {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat__messages:empty {
+  display: none;
+}
+
+.chat__message {
+  max-width: 92%;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+
+.chat__message--assistant {
+  justify-self: start;
+  border-bottom-left-radius: 0.25rem;
+}
+
+.chat__message--user {
+  justify-self: end;
+  border-bottom-right-radius: 0.25rem;
+  background: var(--indigo);
+  color: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+  .chat__message--user {
+    color: #10153a;
+  }
+}
+
+.chat__author {
+  font-size: var(--step--1);
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+/* A resposta vem em texto simples: as quebras de linha organizam as listas. */
+.chat__text {
+  margin: 0.1rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat__thinking {
+  margin-top: 0.75rem;
+  color: var(--mist);
+}
+
+.chat__error {
+  margin: 0.75rem 0 0;
+  color: var(--danger);
+}
+
+.chat__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0.75rem;
+}
+
+.chat__form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.chat__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0 1.1rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.chat__input:focus-visible {
+  outline: none;
+  border-color: var(--indigo);
+  box-shadow: 0 0 0 4px var(--indigo-soft);
+}
+
+/* ---------- Celular ---------- */
+
+@media (max-width: 40rem) {
+  .stage__main {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.5rem;
+  }
+
+  .stage__actions {
+    align-items: stretch;
+  }
+
+  .play {
+    justify-content: flex-start;
+  }
+
+  .search__button {
+    padding-inline: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
