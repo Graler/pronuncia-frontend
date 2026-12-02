@@ -7,7 +7,7 @@ export type LookupState =
   | { status: 'idle' }
   | { status: 'loading' }
   | { status: 'success'; pronunciation: Pronunciation }
-  | { status: 'error'; kind: LookupErrorKind; message: string };
+  | { status: 'error'; kind: LookupErrorKind; message: string; suggestion: string | null };
 
 const UNEXPECTED_MESSAGE = 'Não foi possível falar com o servidor. Tente de novo.';
 
@@ -27,8 +27,8 @@ export function usePronunciationLookup(lookup: LookupPronunciation) {
         if (request !== latestRequest.current) return;
         setState(
           error instanceof LookupError
-            ? { status: 'error', kind: error.kind, message: error.message }
-            : { status: 'error', kind: 'unavailable', message: UNEXPECTED_MESSAGE },
+            ? { status: 'error', kind: error.kind, message: error.message, suggestion: error.suggestion }
+            : { status: 'error', kind: 'unavailable', message: UNEXPECTED_MESSAGE, suggestion: null },
         );
       }
     },

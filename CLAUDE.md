@@ -13,7 +13,7 @@ Tela (Vite + React + TypeScript) onde se digita uma palavra ou frase em inglês 
 
 Hexagonal também no front:
 
-- `src/domain` — tipos do contrato da API (`Pronunciation`, `Explanation`, `ChatMessage`) e `LookupError`.
+- `src/domain` — tipos do contrato da API (`Pronunciation`, `Explanation`, `ChatMessage`), `LookupError` e as regras puras da correção da busca (`chooseCorrection`, `diffWords`, `isSearchable` em `correction.ts`).
 - `src/application` — casos de uso `LookupPronunciation`, `PlayPronunciation`, `ExplainText` e `AskTutor`; portas `PronunciationGateway`, `AudioPlayer`, `ExplanationGateway` e `TutorGateway`.
 - `src/infrastructure` — os gateways HTTP (fetch), `HtmlAudioPlayer` (mp3), `SpeechSynthesisPlayer` (voz en-US do navegador) e `FallbackAudioPlayer` (mp3 → voz).
 - `src/presentation` — React: `App` recebe as dependências por props e não instancia nada.
@@ -25,3 +25,5 @@ Hexagonal também no front:
 - Código em inglês; textos de UI e descrições de teste em pt-BR.
 - Nenhum teste acessa a rede nem toca áudio: `fetch`, `Audio` e `speechSynthesis` entram por injeção; os testes usam os fakes de `tests/support`.
 - vite fica na versão 6 e vitest na 3: as versões seguintes exigem Node 22.12+, e o Node desta máquina é 22.2.
+- Correção da busca: `CorrectionBanner` sugere e espera o clique, nunca troca sozinho. Qual correção vale (`chooseCorrection`): com a explicação pronta, a `correction` do Claude (inclusive `null`); enquanto carrega, se falhou ou se a IA está desligada, a `suggestion` do dicionário (vem em `Pronunciation` e no 404, via `LookupError.suggestion`). Correção que o servidor recusaria (`isSearchable`) não vira banner.
+- O campo de busca é controlado pelo `App` (`text`), para a correção poder preenchê-lo.

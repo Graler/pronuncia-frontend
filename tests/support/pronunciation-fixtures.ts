@@ -16,6 +16,7 @@ export const waterPronunciation: Pronunciation = {
     },
   ],
   specialSounds: [{ symbol: 'r', hint: 'r americano: ponta da língua curvada, sem tocar o céu da boca' }],
+  suggestion: null,
   translation: 'água',
   audioUrl: 'https://api.dictionaryapi.dev/media/pronunciations/en/water-us.mp3',
 };
@@ -29,6 +30,7 @@ export const phrasePronunciation: Pronunciation = {
     { word: 'Floripa', found: false },
   ],
   specialSounds: [],
+  suggestion: null,
   translation: null,
   audioUrl: null,
 };

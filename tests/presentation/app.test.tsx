@@ -10,6 +10,7 @@ import { PlayPronunciation } from '../../src/application/use-cases/play-pronunci
 import { LookupError } from '../../src/domain/lookup-error';
 import { AudioUnavailableError } from '../../src/infrastructure/audio/audio-unavailable-error';
 import { App } from '../../src/presentation/app';
+import { breakALeg } from '../support/ai-fixtures';
 import { DeferredGateway } from '../support/deferred-gateway';
 import { FakeAudioPlayer } from '../support/fake-audio-player';
 import { FakeExplanationGateway } from '../support/fake-explanation-gateway';
@@ -209,6 +210,99 @@ describe('App', () => {
       await user.click(screen.getByRole('button', { name: 'Buscar' }));
       await screen.findByLabelText('Sua dúvida');
       expect(screen.queryByText('É comum?')).not.toBeInTheDocument();
+    });
+  });
+  describe('correção da busca', () => {
+    const typo = new LookupError('not_found', 'Não encontramos essa palavra no dicionário.', 'water');
+    const banner = () => screen.queryByRole('button', { name: 'Buscar a forma correta' });
+    const withSuggestion = (suggestion: string | null) => new FakePronunciationGateway({ ...waterPronunciation, suggestion });
+    const withCorrection = (correction: string | null) => new FakeExplanationGateway({ ...breakALeg, correction });
+
+    it('no não encontrado com sugestão, mostra a forma certa e busca ao clicar', async () => {
+      const gateway = new FakePronunciationGateway();
+      gateway.error = typo;
+      const { user, input } = setup(gateway, undefined, { explain: () => new Promise(() => {}) });
+      await user.type(input, 'watter{Enter}');
+
+      expect(await screen.findByText('Você digitou: watter')).toBeInTheDocument();
+      expect(screen.getByText('water').tagName).toBe('MARK');
+
+      gateway.error = undefined;
+      gateway.result = waterPronunciation;
+      await user.click(screen.getByRole('button', { name: 'Buscar a forma correta' }));
+      expect(await screen.findByText('UÓ')).toBeInTheDocument();
+      expect(gateway.calls).toEqual(['watter', 'water']);
+      expect(input).toHaveValue('water');
+      expect(banner()).not.toBeInTheDocument();
+    });
+
+    it('com a explicação carregando, usa a sugestão do dicionário no sucesso', async () => {
+      const { user, input } = setup(withSuggestion('he goes to school'), undefined, { explain: () => new Promise(() => {}) });
+      await user.type(input, 'he go to school{Enter}');
+      expect(await screen.findByText('goes')).toBeInTheDocument();
+      expect(screen.getByText('Você digitou: he go to school')).toBeInTheDocument();
+    });
+
+    it('a correção do Claude substitui a do dicionário', async () => {
+      const { user, input } = setup(withSuggestion('wrong guess'), undefined, withCorrection('he goes to school'));
+      await user.type(input, 'he go to school{Enter}');
+      expect(await screen.findByText('goes')).toBeInTheDocument();
+      expect(screen.queryByText('wrong')).not.toBeInTheDocument();
+    });
+
+    it('correction null do Claude esconde a sugestão do dicionário', async () => {
+      const { user, input } = setup(withSuggestion('wrong guess'), undefined, withCorrection(null));
+      await user.type(input, 'water{Enter}');
+      await screen.findByText('boa sorte');
+      expect(banner()).not.toBeInTheDocument();
+    });
+
+    it('com a IA indisponível, a sugestão do dicionário continua aparecendo', async () => {
+      const explanations = new FakeExplanationGateway();
+      explanations.error = new LookupError('ai_unavailable', 'x');
+      const { user, input } = setup(withSuggestion('water'), undefined, explanations);
+      await user.type(input, 'watter{Enter}');
+      expect(await screen.findByText('Explicação e tira-dúvidas indisponíveis no momento.')).toBeInTheDocument();
+      expect(banner()).toBeInTheDocument();
+    });
+
+    it('sem correção nenhuma, não mostra banner', async () => {
+      const { user, input } = setup(withSuggestion(null), undefined, withCorrection(null));
+      await user.type(input, 'water{Enter}');
+      await screen.findByText('UÓ');
+      await screen.findByText('boa sorte');
+      expect(banner()).not.toBeInTheDocument();
+    });
+
+    it('não mostra banner em erro de rede, mesmo havendo correção da explicação', async () => {
+      const gateway = new FakePronunciationGateway();
+      gateway.error = new LookupError('unavailable', 'Não foi possível falar com o servidor. Tente de novo.');
+      const { user, input } = setup(gateway, undefined, withCorrection('water'));
+      await user.type(input, 'watter{Enter}');
+      await screen.findByText('Não foi possível falar com o servidor. Tente de novo.');
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect(banner()).not.toBeInTheDocument();
+    });
+
+    it('descarta correção do Claude que o servidor recusaria', async () => {
+      const { user, input } = setup(withSuggestion(null), undefined, withCorrection('café'));
+      await user.type(input, 'cafe{Enter}');
+      await screen.findByText('UÓ');
+      await screen.findByText('boa sorte');
+      expect(banner()).not.toBeInTheDocument();
+    });
+
+    it('depois de aplicar a correção do Claude, o banner some e a busca nova vale', async () => {
+      const gateway = withSuggestion(null);
+      const explanations = withCorrection('he goes to school');
+      const { user, input } = setup(gateway, undefined, explanations);
+      await user.type(input, 'he go to school{Enter}');
+      const apply = await screen.findByRole('button', { name: 'Buscar a forma correta' });
+      explanations.result = { ...breakALeg, correction: null };
+      await user.click(apply);
+      await waitFor(() => expect(banner()).not.toBeInTheDocument());
+      expect(gateway.calls).toEqual(['he go to school', 'he goes to school']);
+      expect(input).toHaveValue('he goes to school');
     });
   });
 });

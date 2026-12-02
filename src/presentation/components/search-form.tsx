@@ -1,22 +1,23 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent } from 'react';
 
 interface SearchFormProps {
+  /** O texto do campo fica com quem usa o formulário, para a correção poder preenchê-lo. */
+  text: string;
+  onTextChange: (text: string) => void;
   loading: boolean;
   onSearch: (text: string) => void;
   /** Buscas prontas para quem ainda não sabe o que digitar. */
   examples?: string[];
 }
 
-export function SearchForm({ loading, onSearch, examples = [] }: SearchFormProps) {
-  const [text, setText] = useState('');
-
+export function SearchForm({ text, onTextChange, loading, onSearch, examples = [] }: SearchFormProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     onSearch(text);
   }
 
   function handleExample(example: string) {
-    setText(example);
+    onTextChange(example);
     onSearch(example);
   }
 
@@ -34,7 +35,7 @@ export function SearchForm({ loading, onSearch, examples = [] }: SearchFormProps
           id="text"
           className="search__input"
           value={text}
-          onChange={event => setText(event.target.value)}
+          onChange={event => onTextChange(event.target.value)}
           maxLength={200}
           autoComplete="off"
           autoCapitalize="none"

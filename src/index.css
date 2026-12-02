@@ -243,6 +243,44 @@ body {
   color: var(--danger);
 }
 
+/* ---------- Correção da busca ---------- */
+
+.correction {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  max-width: 44rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--indigo);
+  border-radius: var(--radius-sm);
+  background: var(--indigo-soft);
+}
+
+.notice + .correction,
+.correction + .stage {
+  margin-top: 1rem;
+}
+
+.correction__text {
+  margin: 0;
+  font-size: var(--step-1);
+  color: var(--ink);
+}
+
+.correction__text mark {
+  padding: 0 0.25em;
+  border-radius: 0.25em;
+  background: var(--highlighter);
+  color: #18203a;
+  font-weight: 700;
+}
+
+.correction__typed {
+  margin: 0;
+  font-size: var(--step--1);
+}
+
 /* ---------- Botões e chips ---------- */
 
 .button {

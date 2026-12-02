@@ -14,4 +14,5 @@ export const breakALeg: Explanation = {
   ],
   usageNotes: ['É informal.'],
   relatedExpressions: ['good luck (boa sorte)'],
+  correction: null,
 };

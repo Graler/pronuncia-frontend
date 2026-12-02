@@ -29,7 +29,17 @@ describe('usePronunciationLookup', () => {
       status: 'error',
       kind: 'not_found',
       message: 'Não encontramos essa palavra no dicionário.',
+      suggestion: null,
     });
+  });
+
+  it('leva a sugestão do servidor para o estado de erro', async () => {
+    const gateway = new DeferredGateway();
+    const { result } = renderHook(() => usePronunciationLookup(new LookupPronunciation(gateway)));
+
+    act(() => void result.current.search('watter'));
+    await act(async () => gateway.pending[0].reject(new LookupError('not_found', 'x', 'water')));
+    expect(result.current.state).toMatchObject({ status: 'error', kind: 'not_found', suggestion: 'water' });
   });
 
   it('ignora a resposta de uma busca antiga que chega depois da nova', async () => {
@@ -49,6 +59,6 @@ describe('usePronunciationLookup', () => {
     const { result } = renderHook(() => usePronunciationLookup(new LookupPronunciation(gateway)));
     act(() => void result.current.search('water'));
     await act(async () => gateway.pending[0].reject(new Error('bug')));
-    expect(result.current.state).toMatchObject({ status: 'error', kind: 'unavailable' });
+    expect(result.current.state).toMatchObject({ status: 'error', kind: 'unavailable', suggestion: null });
   });
 });

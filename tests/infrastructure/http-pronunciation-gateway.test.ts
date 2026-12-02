@@ -44,6 +44,21 @@ describe('HttpPronunciationGateway', () => {
     });
   });
 
+  it('no 404 leva a sugestão do servidor no erro', async () => {
+    const fetch = fakeFetch(() => json({ error: { code: 'word_not_found', message: 'x', suggestion: 'water' } }, 404));
+    expect(await lookupError(new HttpPronunciationGateway('http://api.local', fetch.fn))).toMatchObject({
+      kind: 'not_found',
+      suggestion: 'water',
+    });
+  });
+
+  it('no 404 sem sugestão, ou sem corpo, o erro leva suggestion null', async () => {
+    const semCampo = fakeFetch(() => json({ error: { code: 'word_not_found', message: 'x' } }, 404));
+    const semCorpo = fakeFetch(() => new Response('', { status: 404 }));
+    expect(await lookupError(new HttpPronunciationGateway('http://api.local', semCampo.fn))).toMatchObject({ suggestion: null });
+    expect(await lookupError(new HttpPronunciationGateway('http://api.local', semCorpo.fn))).toMatchObject({ suggestion: null });
+  });
+
   it.each([
     ['erro 500', () => json({ error: { code: 'internal_error', message: 'Erro interno.' } }, 500)],
     ['backend fora do ar ou CORS', () => new TypeError('Failed to fetch')],

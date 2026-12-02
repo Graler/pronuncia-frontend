@@ -5,6 +5,8 @@ export class LookupError extends Error {
   constructor(
     readonly kind: LookupErrorKind,
     message: string,
+    /** Forma certa do que foi buscado, quando o servidor a conhece (só no não encontrado). */
+    readonly suggestion: string | null = null,
   ) {
     super(message);
     this.name = 'LookupError';

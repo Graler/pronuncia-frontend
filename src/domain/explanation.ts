@@ -13,4 +13,6 @@ export interface Explanation {
   meanings: Meaning[];
   usageNotes: string[];
   relatedExpressions: string[];
+  /** A frase inteira corrigida; null quando o texto está certo. */
+  correction: string | null;
 }

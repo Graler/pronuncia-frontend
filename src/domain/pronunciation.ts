@@ -18,6 +18,8 @@ export interface Pronunciation {
   respelling: string;
   words: WordPronunciation[];
   specialSounds: SpecialSound[];
+  /** O texto com as palavras escritas errado trocadas pelas certas; null quando o dicionário não tem o que sugerir. */
+  suggestion: string | null;
   translation: string | null;
   audioUrl: string | null;
 }
